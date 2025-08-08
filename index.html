@@ -1,0 +1,323 @@
+<!DOCTYPE html><html lang="en"><head><meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob: https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://code.jquery.com https://unpkg.com https://d3js.org https://threejs.org https://cdn.plot.ly https://stackpath.bootstrapcdn.com https://maps.googleapis.com https://cdn.tailwindcss.com https://ajax.googleapis.com https://kit.fontawesome.com https://cdn.datatables.net https://maxcdn.bootstrapcdn.com https://code.highcharts.com https://tako-static-assets-production.s3.amazonaws.com https://www.youtube.com https://fonts.googleapis.com https://fonts.gstatic.com https://pfst.cf2.poecdn.net https://puc.poecdn.net https://i.imgur.com https://wikimedia.org https://*.icons8.com https://*.giphy.com https://picsum.photos https://images.unsplash.com; frame-src 'self' https://www.youtube.com https://trytako.com; child-src 'self'; manifest-src 'self'; worker-src 'self'; upgrade-insecure-requests; block-all-mixed-content;">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>🔬 Transport Tracker</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background: #f0fdf4;
+      padding: 20px;
+      color: #1e293b;
+    }
+
+    h1 {
+      text-align: center;
+      color: #047857;
+    }
+
+    .container {
+      max-width: 900px;
+      margin: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 2rem;
+    }
+
+    .instructions {
+      background: #ecfdf5;
+      border: 2px solid #10b981;
+      padding: 1rem;
+      border-radius: 8px;
+      font-size: 1.1rem;
+      white-space: pre-line;
+    }
+
+    .toggle {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    .toggle label {
+      font-weight: bold;
+    }
+
+    .membrane-diagram {
+      position: relative;
+      height: 300px;
+      background: linear-gradient(to right, #ecfdf5 0%, #bbf7d0 50%, #ecfdf5 100%);
+      border: 2px dashed #10b981;
+      border-radius: 12px;
+      display: flex;
+      justify-content: space-around;
+      align-items: center;
+      overflow: hidden;
+    }
+
+    .molecule {
+      padding: 10px 16px;
+      background: #e0f2fe;
+      border: 2px solid #0284c7;
+      border-radius: 8px;
+      font-weight: bold;
+      cursor: pointer;
+      transition: transform 0.3s;
+    }
+
+    .molecule:hover {
+      transform: scale(1.1);
+    }
+
+    .arrow {
+      position: absolute;
+      font-size: 2rem;
+      color: #3b82f6;
+      top: 50%;
+      left: 10%;
+      opacity: 0;
+      transition: all 1s ease;
+    }
+
+    .arrow.show {
+      opacity: 1;
+      left: 80%;
+    }
+
+    .feedback {
+      background: #fef3c7;
+      padding: 1rem;
+      border: 1px solid #facc15;
+      border-radius: 6px;
+      font-size: 1.1rem;
+      line-height: 1.6;
+    }
+
+    .quiz {
+      border: 2px solid #0284c7;
+      border-radius: 8px;
+      padding: 1rem;
+      background: #f0f9ff;
+    }
+
+    .quiz select {
+      margin-top: 5px;
+      margin-bottom: 10px;
+    }
+
+    .reflection {
+      background: #e0f2fe;
+      padding: 1rem;
+      border: 1px solid #0284c7;
+      border-radius: 6px;
+    }
+
+    textarea {
+      width: 100%;
+      height: 80px;
+      margin-top: 10px;
+    }
+
+    button {
+      margin-top: 1rem;
+      padding: 10px 16px;
+      background-color: #10b981;
+      color: white;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+
+    button:hover {
+      background-color: #059669;
+    }
+
+    .hidden {
+      display: none;
+    }
+  </style>
+</head>
+<body>
+
+  <h1>🔬 Transport Tracker</h1>
+
+  <div class="container">
+
+    <div class="instructions">
+🧪 Welcome to the Transport Tracker!
+
+🧫 Click on a molecule to explore how it crosses the membrane.
+🎮 Turn on Challenge Mode to test your knowledge — no pressure, just fun!
+🧠 Reflect on what you learn and connect it to real biological processes like ATP use and enzyme function.
+    </div>
+
+    <div class="toggle">
+      <label for="challengeToggle">🎮 Challenge Mode:</label>
+      <button onclick="toggleChallenge()" id="challengeToggle">OFF</button>
+    </div>
+
+    <div class="membrane-diagram" id="membrane">
+      <div class="molecule" data-name="O2">O₂</div>
+      <div class="molecule" data-name="Na+">Na⁺</div>
+      <div class="molecule" data-name="H2O">H₂O</div>
+      <div class="molecule" data-name="Glucose">Glucose</div>
+      <div class="arrow" id="arrow">➡️</div>
+    </div>
+
+    <div class="quiz hidden" id="quizSection">
+      <h3>🧪 Challenge Mode Active</h3>
+      <p>Select the correct transport method for each molecule:</p>
+
+      <div>
+        <label>O₂:</label>
+        <select id="q-O2">
+          <option value="">--Choose--</option>
+          <option value="Simple diffusion">Simple diffusion</option>
+          <option value="Facilitated diffusion">Facilitated diffusion</option>
+          <option value="Active transport">Active transport</option>
+        </select>
+      </div>
+
+      <div>
+        <label>Na⁺:</label>
+        <select id="q-Na+">
+          <option value="">--Choose--</option>
+          <option value="Simple diffusion">Simple diffusion</option>
+          <option value="Facilitated diffusion">Facilitated diffusion</option>
+          <option value="Active transport">Active transport</option>
+        </select>
+      </div>
+
+      <div>
+        <label>H₂O:</label>
+        <select id="q-H2O">
+          <option value="">--Choose--</option>
+          <option value="Simple diffusion">Simple diffusion</option>
+          <option value="Facilitated diffusion">Facilitated diffusion</option>
+          <option value="Active transport">Active transport</option>
+        </select>
+      </div>
+
+      <div>
+        <label>Glucose:</label>
+        <select id="q-Glucose">
+          <option value="">--Choose--</option>
+          <option value="Simple diffusion">Simple diffusion</option>
+          <option value="Facilitated diffusion">Facilitated diffusion</option>
+          <option value="Active transport">Active transport</option>
+        </select>
+      </div>
+
+      <button onclick="checkAnswers()">✅ Submit Answers</button>
+    </div>
+
+    <div class="feedback hidden" id="feedback">
+      Click a molecule to explore how it crosses the membrane.
+    </div>
+
+    <div class="reflection">
+      <h3>🧠 Reflection</h3>
+      <p>1. Which transport processes required ATP? Why?</p>
+      <textarea placeholder="Your answer..."></textarea>
+      <p>2. How does this connect to enzyme function and ATP use in metabolism?</p>
+      <textarea placeholder="Your answer..."></textarea>
+    </div>
+  </div>
+
+  <script>
+    let challengeMode = false;
+
+    const moleculeData = {
+      "O2": {
+        method: "Simple diffusion",
+        requiresProtein: false,
+        usesATP: false,
+        explanation: "O₂ is small and nonpolar, so it diffuses freely across the membrane."
+      },
+      "Na+": {
+        method: "Active transport",
+        requiresProtein: true,
+        usesATP: true,
+        explanation: "Na⁺ requires a pump and ATP to move against its concentration gradient."
+      },
+      "H2O": {
+        method: "Facilitated diffusion",
+        requiresProtein: true,
+        usesATP: false,
+        explanation: "Water moves through aquaporins (protein channels) via osmosis."
+      },
+      "Glucose": {
+        method: "Facilitated diffusion",
+        requiresProtein: true,
+        usesATP: false,
+        explanation: "Glucose uses a transport protein; in some cases, it uses ATP depending on location."
+      }
+    };
+
+    document.querySelectorAll('.molecule').forEach(mol => {
+      mol.addEventListener('click', () => {
+        const name = mol.dataset.name;
+        const data = moleculeData[name];
+
+        // Animate arrow
+        const arrow = document.getElementById("arrow");
+        arrow.classList.add("show");
+        setTimeout(() => arrow.classList.remove("show"), 1000);
+
+        const feedback = document.getElementById('feedback');
+
+        if (!challengeMode) {
+          feedback.classList.remove("hidden");
+          feedback.innerHTML = `
+            <strong>🔬 ${name} Transport</strong><br>
+            Method: <strong>${data.method}</strong><br>
+            Requires Protein: ${data.requiresProtein ? '✅ Yes' : '❌ No'}<br>
+            Uses ATP: ${data.usesATP ? '⚡ Yes' : '🆓 No'}<br>
+            <em>${data.explanation}</em>
+          `;
+        } else {
+          feedback.classList.add("hidden");
+        }
+      });
+    });
+
+    function toggleChallenge() {
+      challengeMode = !challengeMode;
+      const btn = document.getElementById('challengeToggle');
+      const quiz = document.getElementById('quizSection');
+      const feedback = document.getElementById('feedback');
+      btn.textContent = challengeMode ? "ON" : "OFF";
+
+      quiz.classList.toggle("hidden", !challengeMode);
+      feedback.classList.toggle("hidden", challengeMode);
+    }
+
+    const correctAnswers = {
+      "O2": "Simple diffusion",
+      "Na+": "Active transport",
+      "H2O": "Facilitated diffusion",
+      "Glucose": "Facilitated diffusion"
+    };
+
+    function checkAnswers() {
+      let correct = 0;
+      let output = "<ul>";
+
+      for (let key in correctAnswers) {
+        const selected = document.getElementById('q-' + key).value;
+        if (selected === correctAnswers[key]) {
+          correct++;
+          output += `<li><strong>${key}:</strong> ✅ Correct (${selected})</li>`;
+        } else {
+          output += `<li><strong>${key}:</strong> ❌ Incorrect (You chose ${selected || "nothing"}, correct is ${correctAnswers[key]})</li>`;
+        }
+      }
+
+      output += `</ul><p><strong>Your Score:</strong> ${correct}/4</p>`;
+      const feedback = document.getElementById('feedback');
+      feedback.innerHTML = output;
+      feedback.classList.remove("hidden");
+    }
+  </script>
+
+
+</body></html>
